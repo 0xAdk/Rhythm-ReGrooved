@@ -9,6 +9,7 @@ set(INCLUDES include)
 
 set(ASM_OPTIONS "")
 set(C_OPTIONS -ffunction-sections -fdata-sections)
+set(EXCEPTION_FLAGS "-fno-exceptions -fno-rtti")
 set(CXX_OPTIONS "")
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED TRUE)
@@ -21,7 +22,8 @@ set(MODULE_BINARY subsdk4)
 set(SDK_PAST_1900 TRUE)
 set(USE_SAIL TRUE)
 
-set(TRAMPOLINE_POOL_SIZE 0x10)
+set(TRAMPOLINE_LEVEL 1)
 set(BAKE_SYMBOLS FALSE)
 
 set(HAKKUN_ADDONS Nvn DebugRenderer HeapSourceDynamic)
+set(HAKKUN_DEBUGRENDERER_VTXBUFFER_SIZE 0x1000)
