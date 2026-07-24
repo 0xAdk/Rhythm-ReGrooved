@@ -5,21 +5,27 @@
     self.submodules = true;
   };
 
-  outputs = {
-    self,
-    nixpkgs,
-    flake-utils,
-  }:
-    flake-utils.lib.eachDefaultSystem (system: let
-      pkgs = import nixpkgs {inherit system;};
+  outputs = inputs:
+    inputs.flake-utils.lib.eachDefaultSystem (system: let
+      pkgs = import inputs.nixpkgs {inherit system;};
       build = import ./sys/nix pkgs;
     in rec {
       formatter = pkgs.alejandra;
 
       packages.switch-tools = pkgs.callPackage ./nix/switch-tools/package.nix {};
-      devShells.default = pkgs.mkShell.override {stdenv = pkgs.llvmPackages.libcxxStdenv;} {
-        buildInputs = build.dependencies ++ [pkgs.inetutils];
-        SWITCHTOOLS = "${packages.switch-tools}/bin";
-      };
+
+      devShells.default = let
+        stdenv = pkgs.overrideCC pkgs.stdenv (pkgs.llvmPackages.libcxxClang.overrideAttrs (prev: {
+          postFixup =
+            prev.postFixup
+            + ''
+              echo "export NIX_CC_WRAPPER_SUPPRESS_TARGET_WARNING=1" >> $out/nix-support/setup-hook
+            '';
+        }));
+      in
+        pkgs.mkShell.override {inherit stdenv;} {
+          buildInputs = build.dependencies ++ [pkgs.inetutils];
+          SWITCHTOOLS = "${packages.switch-tools}/bin";
+        };
     });
 }
